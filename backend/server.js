@@ -53,4 +53,6 @@ app.get('/api/me',(req,res)=>{
 });
 app.post('/api/logout',(req,res)=>{const token=getToken(req); if(token) db.prepare('DELETE FROM sessions WHERE token_hash=?').run(hashToken(token)); res.clearCookie('forma_session',{path:'/',httpOnly:true,sameSite:'lax'});res.json({ok:true});});
 app.use((err,req,res,next)=>{console.error(err.message);res.status(err.status===400?400:500).json({message:err.status===400?'Invalid request.':'Server error. Please try again.'});});
-app.listen(4000,'localhost',()=>console.log('API running at http://localhost:4000'));
+app.listen(process.env.PORT || 4000, "0.0.0.0", () => {
+    console.log(`API running on port ${process.env.PORT || 4000}`);
+});
