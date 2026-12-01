@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://forma-login-signup.onrender.com/api/:path*"
+    }
+  ]
+}
