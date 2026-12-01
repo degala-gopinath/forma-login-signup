@@ -14,7 +14,29 @@ const db = new DatabaseSync(dataDir + 'auth.sqlite');
 db.exec(`PRAGMA foreign_keys=ON; CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, password_hash TEXT NOT NULL); CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), expires INTEGER NOT NULL);`);
 app.use(helmet());
 app.use(express.json({limit:'16kb'}));
-app.use('/api', (req,res,next)=>{ res.set('Cache-Control','no-store'); if(req.method==='POST' && req.get('origin') && !['http://localhost:5173','http://127.0.0.1:5173'].includes(req.get('origin'))) return res.status(403).json({message:'Origin not allowed.'}); next(); });
+const allowedOrigins = [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'https://frontend-sable-mu-gtsxifcoel.vercel.app'
+];
+
+app.use('/api', (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+
+    const origin = req.get('origin');
+
+    if (
+        req.method === 'POST' &&
+        origin &&
+        !allowedOrigins.includes(origin)
+    ) {
+        return res.status(403).json({
+            message: 'Origin not allowed.'
+        });
+    }
+
+    next();
+});
 const limiter = rateLimit({windowMs:15*60*1000,limit:20,standardHeaders:true,legacyHeaders:false,message:{message:'Too many attempts. Try again later.'}});
 const hashToken = token => createHash('sha256').update(token).digest('hex');
 const getToken = req => /(?:^|;\s*)forma_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
